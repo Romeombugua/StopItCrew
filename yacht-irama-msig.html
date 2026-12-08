@@ -4,9 +4,11 @@
   <head>
 
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="description" content="Yacht IRAMA & MSIG Insurance: a potential misconduct case in the Italian courts. Updates to follow.">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
+    <meta name="description" content="Yacht IRAMA & MSIG Insurance: a potential misconduct case in the Italian courts. Follow the evidence in video.">
     <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900" rel="stylesheet">
+    <!-- Outfit is the display face of the IRAMA site, where the alert bar, ticker and timer below come from. -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
 
     <title>Yacht IRAMA &amp; MSIG Insurance | StopItCrew</title>
 
@@ -26,48 +28,891 @@
          (.main-nav's 80px is only a minimum), and the phone rule fixes it at 100px. */
       :root {
         --header-h: 100px;
+        --page: #0f1622;
+
+        /* Tokens from the IRAMA site's style.css, for the components ported from it. */
+        --red-900: #7f1d1d;
+        --red-800: #991b1b;
+        --red-700: #a3161f;
+        --red-500: #e03344;
+        --ink: #101722;
+        --ink-2: #28303c;
+        --line: #e4e8ee;
+        --surface: #ffffff;
+        --font-display: "Outfit", "Poppins", "Segoe UI", system-ui, sans-serif;
+        --r-sm: 8px;
+        --r-md: 12px;
+        --r-lg: 16px;
+        --r-pill: 999px;
+        --ease-out: cubic-bezier(.16, 1, .3, 1);
+        --ease-io: cubic-bezier(.65, 0, .35, 1);
       }
 
-      html, body {
-        height: 100%;
+      /* The page colour sits on html: a body background would paint over the fixed backdrop. */
+      html {
+        background: var(--page);
       }
 
-      /* The poster's own colours, blurred, fill whatever the poster doesn't cover. */
       body {
-        background: #1f2a3a;
+        background: transparent;
+        color: #fff;
         overflow-x: hidden;
+        font-family: 'Poppins', sans-serif;
       }
 
-      body::before {
-        content: "";
+      /* The case poster, faded into the background and fixed behind the content:
+         a blurred copy fills the screen and the whole poster sits faintly on top. */
+      .backdrop {
         position: fixed;
-        inset: -40px;
-        background: url(assets/images/yacht-irama-msig.jpeg) center / cover no-repeat;
-        filter: blur(30px) brightness(0.85);
+        inset: 0;
         z-index: -1;
+        overflow: hidden;
+        background: var(--page);
       }
 
-      main.poster {
-        min-height: 100%;
-        padding-top: var(--header-h);
+      .backdrop::before,
+      .backdrop::after {
+        content: "";
+        position: absolute;
+        background-image: url(assets/images/yacht-irama-msig.jpeg);
+        background-repeat: no-repeat;
+      }
+
+      .backdrop::before {
+        inset: -40px;
+        background-position: center;
+        background-size: cover;
+        filter: blur(30px) brightness(0.35);
+        opacity: 0.6;
+      }
+
+      .backdrop::after {
+        inset: var(--header-h) 0 0 0;
+        background-position: center top;
+        background-size: contain;
+        opacity: 0.3;
+      }
+
+      main.irama {
+        /* --jt-h is the corner timer's height (plus its gap), published by the script.
+           The page ends that far above the bottom, so at the end of the scroll nothing
+           is left underneath the timer. */
+        padding: calc(var(--header-h) + 24px) 16px calc(40px + var(--jt-h, 0px));
+      }
+
+      .irama-wrap {
+        max-width: 1140px;
+        margin: 0 auto;
+      }
+
+      .ico {
+        width: 1em;
+        height: 1em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* ==========================================================================
+         Alert bar, from the IRAMA site (itself from vanclarepatent.com).
+         The whole bar flashes on a 1.2s cycle, well under the WCAG three-per-second
+         threshold; reduced motion stops it and leaves it red.
+         ========================================================================== */
+
+      .case-alerts {
+        margin-bottom: 56px;
+      }
+
+      .alert-banner {
         display: flex;
         align-items: center;
-        justify-content: center;
+        gap: 16px;
+        padding: 16px 26px;
+        border-radius: var(--r-md);
+        background-color: var(--red-700);
+        background-image: linear-gradient(120deg, rgba(0, 0, 0, .22), rgba(255, 255, 255, .10) 48%, rgba(0, 0, 0, .18));
+        border: 1px solid rgba(255, 255, 255, .3);
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        animation: alertFlash 1.2s var(--ease-io) infinite;
       }
 
-      /* Whole poster visible below the header: as big as the viewport allows without cropping. */
-      main.poster img {
+      @keyframes alertFlash {
+        0%, 100% {
+          background-color: var(--red-800);
+          box-shadow: 0 14px 34px -18px rgba(153, 27, 27, .85), 0 0 0 0 rgba(224, 51, 68, .55);
+        }
+        50% {
+          background-color: var(--red-500);
+          box-shadow: 0 18px 46px -14px rgba(224, 51, 68, .95), 0 0 0 10px rgba(224, 51, 68, 0);
+        }
+      }
+
+      /* Warning-light rail, pulsing in step with the bar */
+      .alert-banner::before {
+        content: "";
+        position: absolute;
+        left: 0; top: 0; bottom: 0;
+        width: 6px;
+        background: #fff;
+        animation: alertRail 1.2s var(--ease-io) infinite;
+      }
+
+      @keyframes alertRail {
+        0%, 100% { opacity: .45; }
+        50% { opacity: 1; }
+      }
+
+      /* Light sweeping across the bar, like a beacon */
+      .alert-banner::after {
+        content: "";
+        position: absolute;
+        top: 0; bottom: 0;
+        left: -50%;
+        width: 34%;
+        background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .4), transparent);
+        transform: skewX(-18deg);
+        pointer-events: none;
+        animation: alertSheen 3.4s var(--ease-io) infinite;
+      }
+
+      @keyframes alertSheen {
+        0%, 55% { left: -50%; }
+        100% { left: 130%; }
+      }
+
+      .alert-bolt {
+        flex: none;
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff;
+        position: relative;
+        animation: alertBoltFlash 1.2s var(--ease-io) infinite;
+      }
+
+      @keyframes alertBoltFlash {
+        0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, .75); }
+        50% { transform: scale(1.08); box-shadow: 0 0 0 9px rgba(255, 255, 255, 0); }
+      }
+
+      .alert-bolt::after {
+        content: "";
+        position: absolute;
+        inset: -5px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, .85);
+        animation: alertRing 2.4s var(--ease-out) infinite;
+      }
+
+      @keyframes alertRing {
+        0% { transform: scale(.9); opacity: .85; }
+        70%, 100% { transform: scale(1.5); opacity: 0; }
+      }
+
+      .alert-bolt svg {
+        width: 21px;
+        height: 21px;
+        fill: var(--red-700);
+        position: relative;
+        z-index: 1;
+      }
+
+      .alert-banner-link {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        column-gap: 12px;
+        row-gap: 6px;
+        color: inherit;
+        text-decoration: none;
+        position: relative;
+        z-index: 1;
+      }
+
+      .alert-banner-link:hover,
+      .alert-banner-link:focus {
+        color: inherit;
+      }
+
+      .alert-kicker {
+        font-family: var(--font-display);
+        font-weight: 800;
+        letter-spacing: .06em;
+        font-size: 1rem;
+        text-transform: uppercase;
+        color: #fff;
+        text-shadow: 0 1px 10px rgba(0, 0, 0, .35);
+      }
+
+      .alert-detail {
+        font-size: .92rem;
+        color: rgba(255, 255, 255, .95);
+        font-weight: 500;
+        line-height: 1.45;
+      }
+
+      .alert-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+        padding: 10px 20px;
+        border-radius: var(--r-pill);
+        border: 1px solid rgba(255, 255, 255, .9);
+        background: #fff;
+        color: var(--red-700);
+        font-size: .84rem;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: background .3s, color .3s, border-color .3s, transform .3s var(--ease-out), box-shadow .3s var(--ease-out);
+        animation: alertCtaPulse 1.2s var(--ease-io) infinite;
+      }
+
+      @keyframes alertCtaPulse {
+        0%, 100% { transform: scale(1); box-shadow: 0 10px 26px -14px rgba(0, 0, 0, .55); }
+        50% { transform: scale(1.045); box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .5); }
+      }
+
+      .alert-banner-link:hover .alert-cta,
+      .alert-banner-link:focus-visible .alert-cta {
+        animation: none;
+        background: var(--red-900);
+        border-color: var(--red-900);
+        color: #fff;
+        transform: translateX(3px) scale(1.04);
+      }
+
+      .alert-cta svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      /* Below 1024px the row cannot hold kicker, detail and button, so the bar
+         stacks and the button runs full width: a far bigger tap target. */
+      @media (max-width: 1024px) {
+        .alert-banner {
+          display: block;
+          padding: 16px 16px 16px 22px;
+        }
+        .alert-banner-link {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          column-gap: 12px;
+          row-gap: 8px;
+          align-items: center;
+        }
+        .alert-kicker { font-size: .95rem; }
+        .alert-detail { grid-column: 1 / -1; font-size: .88rem; }
+        .alert-cta {
+          grid-column: 1 / -1;
+          width: 100%;
+          margin: 4px 0 0;
+          justify-content: center;
+          padding: 12px 18px;
+          min-height: 44px;
+          animation-name: alertCtaGlow;
+        }
+        @keyframes alertCtaGlow {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0), 0 10px 26px -14px rgba(0, 0, 0, .55); }
+          50% { box-shadow: 0 0 0 5px rgba(255, 255, 255, .4), 0 12px 28px -12px rgba(0, 0, 0, .5); }
+        }
+        .alert-banner-link:hover .alert-cta,
+        .alert-banner-link:focus-visible .alert-cta { transform: none; }
+      }
+
+      /* ==========================================================================
+         Breaking-news strap, from the IRAMA site: a yellow BREAKING flag, a black
+         subject tab, the scrolling run and a Read all button over a hazard-stripe
+         foot. Read all opens the full list underneath.
+         ========================================================================== */
+
+      .bnews {
+        --bn-yellow: #ffd400;
+        --bn-yellow-2: #ffe55c;
+        --bn-yellow-dk: #e0b800;
+        --bn-black: #0d0d0d;
+        --bn-black-2: #1e1e1e;
+        --bn-pad: clamp(18px, 3.2vw, 40px);
+        --bnews-h: 54px;
+        --bnews-cut: 14px;
+        margin-top: 10px;
+        border-radius: var(--r-md);
+        background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, 0) 60%), var(--bn-black);
+        color: #fff;
+        box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .8);
+        overflow: hidden;
+        position: relative;
+        isolation: isolate;
+      }
+
+      .bnews::after {
+        content: "";
+        position: absolute;
+        left: 0; right: 0;
+        top: calc(var(--bnews-h) - 4px);
+        height: 4px;
+        background: repeating-linear-gradient(-45deg, var(--bn-yellow) 0 10px, var(--bn-black) 10px 20px);
+        pointer-events: none;
+        z-index: 3;
+      }
+
+      .bnews__bar {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: stretch;
+        height: var(--bnews-h);
+      }
+
+      .bnews__flag {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 calc(20px + var(--bnews-cut)) 0 20px;
+        margin-right: calc(var(--bnews-cut) * -1);
+        background: linear-gradient(180deg, var(--bn-yellow-2), var(--bn-yellow) 55%, var(--bn-yellow-dk));
+        color: var(--bn-black);
+        clip-path: polygon(0 0, 100% 0, calc(100% - var(--bnews-cut)) 100%, 0 100%);
+        position: relative;
+        z-index: 2;
+      }
+
+      .bnews__flag-text {
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: .92rem;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+
+      .bnews__dot {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--bn-black);
+        animation: bnewsDot 1.6s var(--ease-out) infinite;
+      }
+
+      @keyframes bnewsDot {
+        0% { box-shadow: 0 0 0 0 rgba(13, 13, 13, .6); opacity: 1; }
+        70% { box-shadow: 0 0 0 8px rgba(13, 13, 13, 0); opacity: .5; }
+        100% { box-shadow: 0 0 0 0 rgba(13, 13, 13, 0); opacity: 1; }
+      }
+
+      .bnews__subject {
+        display: flex;
+        align-items: center;
+        padding: 0 calc(18px + var(--bnews-cut));
+        background: var(--bn-black-2);
+        color: var(--bn-yellow);
+        clip-path: polygon(var(--bnews-cut) 0, 100% 0, calc(100% - var(--bnews-cut)) 100%, 0 100%);
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: .8rem;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        position: relative;
+        z-index: 1;
+      }
+
+      .bnews__subject span {
+        color: #fff;
+        margin-left: .3em;
+      }
+
+      .bnews__viewport {
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        margin-left: calc(var(--bnews-cut) * -1);
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+        mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+        outline: none;
+      }
+
+      .bnews__viewport:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--bn-yellow);
+      }
+
+      /* The run is in the track twice and slides by one copy's width, so the loop is
+         seamless. The script sets the duration from the measured width for an even
+         ~80px/s; this is the no-JavaScript speed. */
+      .bnews__track {
+        display: flex;
+        width: max-content;
+        animation: bnewsRun var(--bnews-dur, 120s) linear infinite;
+        will-change: transform;
+      }
+
+      @keyframes bnewsRun {
+        from { transform: translate3d(0, 0, 0); }
+        to { transform: translate3d(-50%, 0, 0); }
+      }
+
+      .bnews__viewport:hover .bnews__track,
+      .bnews__viewport:focus-within .bnews__track,
+      .bnews.is-paused .bnews__track {
+        animation-play-state: paused;
+      }
+
+      .bnews__run {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .bnews__item {
+        display: inline-flex;
+        align-items: baseline;
+        white-space: nowrap;
+        padding-left: 22px;
+        line-height: 1;
+        font-size: .9rem;
+        color: rgba(255, 255, 255, .88);
+      }
+
+      .bnews__item::before {
+        content: "\25C6";
+        color: var(--bn-yellow);
+        font-size: .62rem;
+        margin-right: 22px;
+        transform: translateY(-.12em);
+        display: inline-block;
+      }
+
+      .bnews__controls {
+        display: flex;
+        align-items: center;
+        padding: 0 12px 0 10px;
+        border-left: 1px solid rgba(255, 212, 0, .2);
+        background: var(--bn-black);
+        position: relative;
+        z-index: 2;
+      }
+
+      .bnews__btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 34px;
+        min-width: 34px;
+        padding: 0 10px 0 14px;
+        border-radius: var(--r-pill);
+        border: 1px solid var(--bn-yellow);
+        background: transparent;
+        color: var(--bn-yellow);
+        font: 700 .78rem/1 'Poppins', sans-serif;
+        letter-spacing: .02em;
+        cursor: pointer;
+        transition: background .2s, color .2s, transform .2s var(--ease-out);
+      }
+
+      .bnews__btn:hover { background: var(--bn-yellow); color: var(--bn-black); }
+      .bnews__btn:active { transform: scale(.96); }
+      .bnews__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+      .bnews__btn svg { width: 16px; height: 16px; transition: transform .3s var(--ease-out); }
+      .bnews__more[aria-expanded="true"] { background: var(--bn-yellow); color: var(--bn-black); }
+      .bnews__more[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+      .bnews__panel {
+        background: var(--surface);
+        color: var(--ink);
+        max-height: min(72vh, 760px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: calc(var(--bn-pad) + 4px) var(--bn-pad) var(--bn-pad);
+        animation: bnewsOpen .45s var(--ease-out);
+      }
+
+      .bnews__panel[hidden] { display: none; }
+
+      @keyframes bnewsOpen {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      .bnews__panel-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 10px;
+        padding: 6px 12px 6px 10px;
+        border-radius: var(--r-pill);
+        background: var(--bn-black);
+        color: var(--bn-yellow);
+        font: 700 .72rem/1 var(--font-display);
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      .bnews__panel-kicker .bnews__dot {
+        background: var(--bn-yellow);
+        width: 7px;
+        height: 7px;
+        animation: none;
+      }
+
+      .bnews__panel-title {
+        margin: 0 0 clamp(16px, 2.4vw, 28px);
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(1.4rem, 2.6vw, 2.1rem);
+        line-height: 1.1;
+        color: var(--bn-black);
+      }
+
+      .bnews__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+        gap: 0 clamp(20px, 3vw, 40px);
+      }
+
+      .bnews__entry {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        column-gap: 12px;
+        padding: 14px 0 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .bnews__num {
+        display: grid;
+        place-items: center;
+        height: 28px;
+        border-radius: 6px;
+        background: var(--bn-yellow);
+        color: var(--bn-black);
+        font: 800 .88rem/1 var(--font-display);
+        font-variant-numeric: tabular-nums;
+        transition: background .2s, color .2s;
+      }
+
+      .bnews__entry:hover .bnews__num { background: var(--bn-black); color: var(--bn-yellow); }
+
+      .bnews__entry-text {
+        margin: 3px 0 0;
+        font-size: .92rem;
+        line-height: 1.55;
+        color: var(--ink-2);
+      }
+
+      .bnews__panel-foot {
+        margin-top: 8px;
+        padding: 18px 20px;
+        border-radius: var(--r-md);
+        background: var(--bn-black);
+        display: flex;
+        justify-content: flex-end;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .bnews__panel-foot::before {
+        content: "";
+        position: absolute;
+        left: 0; right: 0; top: 0;
+        height: 4px;
+        background: repeating-linear-gradient(-45deg, var(--bn-yellow) 0 10px, var(--bn-black) 10px 20px);
+      }
+
+      @media (max-width: 860px) {
+        .bnews__bar { grid-template-columns: auto minmax(0, 1fr) auto; }
+        .bnews__subject { display: none; }
+      }
+
+      @media (max-width: 560px) {
+        .bnews { --bnews-h: 46px; --bnews-cut: 10px; }
+        .bnews__flag { padding: 0 calc(12px + var(--bnews-cut)) 0 14px; gap: 8px; }
+        .bnews__flag-text { font-size: .74rem; letter-spacing: .12em; }
+        .bnews__item { font-size: .84rem; }
+        .bnews__controls { padding: 0 8px; }
+        .bnews__btn { height: 32px; min-width: 32px; }
+        .bnews__more { padding: 0; width: 32px; }
+        .bnews__more-label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+        .bnews__entry { grid-template-columns: 32px minmax(0, 1fr); }
+      }
+
+      /* ==========================================================================
+         Videos: shown a batch at a time, with View more extending the grid.
+         ========================================================================== */
+
+      .videos-head {
+        text-align: center;
+        margin-bottom: 28px;
+      }
+
+      .videos-head h2 {
+        font-size: 34px;
+        font-weight: 800;
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+      }
+
+      .video-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .video-card {
+        background: rgba(15, 22, 34, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+      }
+
+      .video-card[hidden] {
+        display: none;
+      }
+
+      .video-card.is-new {
+        animation: cardIn .5s var(--ease-out) both;
+      }
+
+      @keyframes cardIn {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: none; }
+      }
+
+      .video-card video {
         display: block;
-        max-width: 100vw;
-        max-height: calc(100vh - var(--header-h));
-        width: auto;
-        height: auto;
-        box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+        width: 100%;
+        aspect-ratio: 848 / 480;
+        background: #000;
+      }
+
+      .video-card h3 {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        margin: 0;
+        padding: 14px 16px 16px;
+        font-size: 16px;
+        line-height: 1.4;
+        font-weight: 600;
+        color: #fff;
+      }
+
+      .video-card h3 span {
+        flex: none;
+        color: var(--red-500);
+        font-weight: 700;
+        font-size: 14px;
+      }
+
+      .videos-more {
+        display: flex;
+        justify-content: center;
+        margin-top: 30px;
+      }
+
+      .videos-more[hidden] {
+        display: none;
+      }
+
+      .videos-more button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 0 26px;
+        border-radius: var(--r-pill);
+        border: 1px solid rgba(255, 255, 255, .85);
+        background: rgba(15, 22, 34, .6);
+        color: #fff;
+        font: 600 15px/1 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: background .2s, color .2s, border-color .2s;
+      }
+
+      .videos-more button:hover,
+      .videos-more button:focus-visible {
+        background: var(--red-700);
+        border-color: var(--red-700);
+      }
+
+      .videos-more svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      @media (max-width: 991px) {
+        .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      }
+
+      @media (max-width: 600px) {
+        main.irama { padding-top: calc(var(--header-h) + 16px); }
+        .case-alerts { margin-bottom: 40px; }
+        .videos-head h2 { font-size: 26px; }
+        .video-grid { grid-template-columns: minmax(0, 1fr); }
+        .videos-more button { width: 100%; justify-content: center; }
+      }
+
+      /* ==========================================================================
+         Justice timer, from the IRAMA site: fixed in the bottom-left corner,
+         spanning the bottom of the screen on a phone. It ships [hidden] and the
+         script shows it once it has a figure, so without JavaScript there is no
+         frozen, wrong number.
+         ========================================================================== */
+
+      .justice-timer {
+        position: fixed;
+        left: calc(20px + env(safe-area-inset-left, 0px));
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        z-index: 80;
+        width: min(370px, calc(100vw - 40px));
+        padding: 15px 18px 13px;
+        border-radius: var(--r-lg);
+        background: linear-gradient(142deg, var(--red-500) 0%, var(--red-700) 52%, var(--red-900) 100%);
+        border: 1px solid rgba(255, 255, 255, .26);
+        box-shadow: 0 24px 50px -18px rgba(127, 29, 29, .72), 0 6px 18px -8px rgba(16, 23, 34, .34);
+        color: #fff;
+        display: grid;
+        gap: 9px;
+      }
+
+      .justice-timer[hidden] { display: none; }
+
+      .justice-timer__head {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(.84rem, 1.5vw, .96rem);
+        line-height: 1.22;
+        letter-spacing: .055em;
+        text-transform: uppercase;
+        margin: 0;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+      }
+
+      .justice-timer__clock {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .jt-unit {
+        display: grid;
+        justify-items: center;
+        gap: 1px;
+        padding: 7px 2px 5px;
+        border-radius: var(--r-sm);
+        background: rgba(16, 23, 34, .26);
+        border: 1px solid rgba(255, 255, 255, .13);
+      }
+
+      .jt-num {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: clamp(1.12rem, 2.4vw, 1.42rem);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .jt-lab {
+        font-size: .575rem;
+        font-weight: 600;
+        letter-spacing: .085em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, .78);
+      }
+
+      .justice-timer.is-ticking .jt-unit--sec { animation: jt-tick .9s var(--ease-out); }
+
+      @keyframes jt-tick {
+        0% { background: rgba(255, 255, 255, .30); }
+        100% { background: rgba(16, 23, 34, .26); }
+      }
+
+      .justice-timer__since {
+        margin: 0;
+        font-size: .68rem;
+        letter-spacing: .02em;
+        color: rgba(255, 255, 255, .82);
+      }
+
+      .justice-timer__since time { font-weight: 600; color: #fff; }
+
+      @media (max-width: 860px) {
+        .justice-timer { width: min(320px, calc(100vw - 36px)); padding: 13px 15px 11px; }
+        .jt-num { font-size: 1.16rem; }
+      }
+
+      @media (max-width: 560px) {
+        .justice-timer {
+          left: calc(9px + env(safe-area-inset-left, 0px));
+          right: calc(9px + env(safe-area-inset-right, 0px));
+          bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+          width: auto;
+          padding: 7px 10px 6px;
+          gap: 5px;
+          border-radius: var(--r-md);
+        }
+      }
+
+      /* ---------- Reduced motion: everything holds still, the alert stays red. ---------- */
+      @media (prefers-reduced-motion: reduce) {
+        .alert-banner,
+        .alert-banner::before,
+        .alert-banner::after,
+        .alert-bolt,
+        .alert-bolt::after,
+        .alert-cta,
+        .bnews__dot,
+        .bnews__panel,
+        .video-card.is-new,
+        .justice-timer.is-ticking .jt-unit--sec {
+          animation: none !important;
+        }
+        .alert-banner { background-color: var(--red-700); }
+        .alert-banner::before { opacity: 1; }
+        .alert-banner::after,
+        .alert-bolt::after { opacity: 0; }
+        /* No run: the strap becomes a row the reader scrolls, without the duplicate copy. */
+        .bnews__track { animation: none; }
+        .bnews__run[aria-hidden="true"] { display: none; }
+        .bnews__viewport { overflow-x: auto; scrollbar-width: none; }
+        .bnews__viewport::-webkit-scrollbar { display: none; }
       }
     </style>
   </head>
 
 <body>
+
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.6 2.5 5.2 13.6h5.4L9.6 21.5 18.8 10h-5.9z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m5 9.5 7 7 7-7"/></symbol>
+  </svg>
 
   <!-- ***** Header Area Start ***** -->
   <header class="header-area header-sticky">
@@ -97,15 +942,279 @@
   </header>
   <!-- ***** Header Area End ***** -->
 
-  <main class="poster">
-    <img src="assets/images/yacht-irama-msig.jpeg" width="1122" height="1402"
-         alt="Yacht IRAMA, MSIG Insurance. Potential Misconduct Case. Stay tuned to follow the progression of a potentially missed damages case in the Italian courts. Updates to follow.">
+  <main class="irama">
+    <div class="irama-wrap">
+
+      <h1 class="visually-hidden">Yacht IRAMA &amp; MSIG Insurance: Potential Misconduct Case</h1>
+
+      <div class="case-alerts">
+        <div class="alert-banner" role="region" aria-label="Case update alert">
+          <a class="alert-banner-link" href="#videos">
+            <span class="alert-bolt" aria-hidden="true"><svg><use href="#i-bolt"/></svg></span>
+            <span class="alert-kicker">SOS Yachting France</span>
+            <span class="alert-detail">Fiscal Agent&rsquo;s arrest on yacht IRAMA &ndash; Jan 2026</span>
+            <span class="alert-cta">Click for more information <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+        </div>
+
+        <!-- The two runs must stay identical: the second is the loop's other half. -->
+        <section class="bnews" aria-labelledby="bnews-flag" data-bnews>
+          <div class="bnews__bar">
+            <div class="bnews__flag" id="bnews-flag">
+              <span class="bnews__dot" aria-hidden="true"></span>
+              <span class="bnews__flag-text">Breaking</span>
+              <span class="visually-hidden">: Yacht IRAMA</span>
+            </div>
+            <div class="bnews__subject" aria-hidden="true">Yacht <span>IRAMA</span></div>
+
+            <div class="bnews__viewport" tabindex="0" aria-label="Headlines, scrolling">
+              <div class="bnews__track">
+                <ul class="bnews__run">
+                  <li class="bnews__item">Potential damages of &euro;4.5 million are raised, but no damages claim is filed</li>
+                  <li class="bnews__item">Insurers reportedly refuse repeated requests for a second legal opinion</li>
+                  <li class="bnews__item">IRAMA loses a valuable charter season</li>
+                  <li class="bnews__item">Replacement lawyer raises further concerns over the handling of the damages claim</li>
+                  <li class="bnews__item">Questions emerge over potential professional conflicts of interest</li>
+                  <li class="bnews__item">Yacht IRAMA faces another arrest in November 2026</li>
+                  <li class="bnews__item">Questions arise over the chief engineer&rsquo;s qualifications and contractual duties</li>
+                  <li class="bnews__item">Malta flag inspection identifies engineering deficiencies</li>
+                  <li class="bnews__item">Concerns raised over immigration documentation for individuals</li>
+                  <li class="bnews__item">Complaints to maritime organisations raise further questions over industry accountability</li>
+                  <li class="bnews__item">Liverpool FC Legend Ian Rush seeks assistance in Italy as the campaign calls for transparency, justice and greater protection for yacht owners.</li>
+                </ul>
+                <ul class="bnews__run" aria-hidden="true"></ul>
+              </div>
+            </div>
+
+            <div class="bnews__controls">
+              <button class="bnews__btn bnews__more" type="button" aria-expanded="false" aria-controls="bnews-panel">
+                <span class="bnews__more-label">Read all</span>
+                <svg class="ico" aria-hidden="true"><use href="#i-chev-down"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- The script fills the list from the run above. -->
+          <div class="bnews__panel" id="bnews-panel" hidden>
+            <p class="bnews__panel-kicker"><span class="bnews__dot" aria-hidden="true"></span> Breaking</p>
+            <h2 class="bnews__panel-title">Yacht IRAMA</h2>
+            <ol class="bnews__list"></ol>
+            <div class="bnews__panel-foot">
+              <button class="bnews__btn bnews__close" type="button" aria-controls="bnews-panel">Close list</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="videos" aria-labelledby="videos-title">
+        <div class="videos-head">
+          <h2 id="videos-title">Follow the Evidence</h2>
+        </div>
+
+        <!-- Each video is assets/videos/irama/irama-NN.mp4 with its first frame as irama-NN.jpg.
+             All are in the markup; the script hides all but the first batch. -->
+        <ol class="video-grid">
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-01.jpg" src="assets/videos/irama/irama-01.mp4"></video><h3><span>01</span>The Price of Trust</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-02.jpg" src="assets/videos/irama/irama-02.mp4"></video><h3><span>02</span>Malta Flag &ndash; Does It Care?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-03.jpg" src="assets/videos/irama/irama-03.mp4"></video><h3><span>03</span>When Certification Is Not Enough</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-04.jpg" src="assets/videos/irama/irama-04.mp4"></video><h3><span>04</span>Unnecessary Structure, Recurring Fees?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-05.jpg" src="assets/videos/irama/irama-05.mp4"></video><h3><span>05</span>Crew Compliance &ndash; Who Was Really Responsible?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-06.jpg" src="assets/videos/irama/irama-06.mp4"></video><h3><span>06</span>Who Is Responsible for Crew Safety?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-07.jpg" src="assets/videos/irama/irama-07.mp4"></video><h3><span>07</span>Who Is Protecting the Next Yacht Owner?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-08.jpg" src="assets/videos/irama/irama-08.mp4"></video><h3><span>08</span>Professional Fees, but Whose Responsibility?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-09.jpg" src="assets/videos/irama/irama-09.mp4"></video><h3><span>09</span>Paid for Expertise, Left with the Bill</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-10.jpg" src="assets/videos/irama/irama-10.mp4"></video><h3><span>10</span>Fiscal Representation &ndash; Who Takes Responsibility?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-11.jpg" src="assets/videos/irama/irama-11.mp4"></video><h3><span>11</span>Arrest Revoked, Damage Done</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-12.jpg" src="assets/videos/irama/irama-12.mp4"></video><h3><span>12</span>20% Deducted &ndash; But Where Is the Paperwork?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-13.jpg" src="assets/videos/irama/irama-13.mp4"></video><h3><span>13</span>Monaco &ndash; The Race to Avoid Responsibility</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-14.jpg" src="assets/videos/irama/irama-14.mp4"></video><h3><span>14</span>Payments, Duties and Accountability</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-15.jpg" src="assets/videos/irama/irama-15.mp4"></video><h3><span>15</span>ITF &ndash; Mental Health Has No Side</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-16.jpg" src="assets/videos/irama/irama-16.mp4"></video><h3><span>16</span>The Protection We Thought We Had</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-17.jpg" src="assets/videos/irama/irama-17.mp4"></video><h3><span>17</span>One Lawyer After Another</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-18.jpg" src="assets/videos/irama/irama-18.mp4"></video><h3><span>18</span>Who Insures the Professionals?</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-19.jpg" src="assets/videos/irama/irama-19.mp4"></video><h3><span>19</span>Justice Without Compensation</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-20.jpg" src="assets/videos/irama/irama-20.mp4"></video><h3><span>20</span>The Price of Professional Trust</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-21.jpg" src="assets/videos/irama/irama-21.mp4"></video><h3><span>21</span>Lessons Learned</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-22.jpg" src="assets/videos/irama/irama-22.mp4"></video><h3><span>22</span>The Hidden Price of Superyacht Ownership</h3></li>
+        </ol>
+
+        <div class="videos-more" hidden>
+          <button type="button">View more <svg class="ico" aria-hidden="true"><use href="#i-chev-down"/></svg></button>
+        </div>
+      </section>
+
+    </div>
   </main>
+
+  <!-- Counts up from data-jt-from, in the visitor's local calendar. -->
+  <aside class="justice-timer" role="timer" aria-live="off" aria-labelledby="jt-head" data-jt-from="2026-06-01" hidden>
+    <p class="justice-timer__head" id="jt-head">How long has justice been denied</p>
+    <div class="justice-timer__clock">
+      <span class="jt-unit"><span class="jt-num" data-jt="y">0</span><span class="jt-lab">Years</span></span>
+      <span class="jt-unit"><span class="jt-num" data-jt="mo">0</span><span class="jt-lab">Mths</span></span>
+      <span class="jt-unit"><span class="jt-num" data-jt="d">0</span><span class="jt-lab">Days</span></span>
+      <span class="jt-unit"><span class="jt-num" data-jt="h">0</span><span class="jt-lab">Hrs</span></span>
+      <span class="jt-unit"><span class="jt-num" data-jt="mi">0</span><span class="jt-lab">Min</span></span>
+      <span class="jt-unit jt-unit--sec"><span class="jt-num" data-jt="s">0</span><span class="jt-lab">Sec</span></span>
+    </div>
+    <p class="justice-timer__since">Since <time datetime="2026-06-01">1 June 2026</time></p>
+  </aside>
 
   <!-- Scripts -->
   <!-- Bootstrap is used for its grid css only, so no bootstrap js here. -->
     <script src="vendor/jquery/jquery.min.js"></script>
     <script src="assets/js/custom.js?v=3"></script>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // ----- Justice timer: calendar years, months and days, then the time of day. -----
+        (function () {
+          var panel = document.querySelector('.justice-timer');
+          var units = ['y', 'mo', 'd', 'h', 'mi', 's'];
+          var cells = {};
+          units.forEach(function (u) { cells[u] = panel.querySelector('[data-jt="' + u + '"]'); });
+
+          // Read as local midnight: new Date('YYYY-MM-DD') would be UTC midnight.
+          var p = panel.getAttribute('data-jt-from').split('-');
+          var FROM = { y: +p[0], mo: +p[1] - 1, d: +p[2] };
+          var lastSec = -1;
+
+          function diff(now) {
+            var s = now.getSeconds(), mi = now.getMinutes(), h = now.getHours();
+            var d = now.getDate() - FROM.d;
+            var mo = now.getMonth() - FROM.mo;
+            var y = now.getFullYear() - FROM.y;
+            if (d < 0) { d += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); mo--; }
+            if (mo < 0) { mo += 12; y--; }
+            return { y: y, mo: mo, d: d, h: h, mi: mi, s: s };
+          }
+
+          function paint() {
+            var now = new Date();
+            var v = now < new Date(FROM.y, FROM.mo, FROM.d)
+              ? { y: 0, mo: 0, d: 0, h: 0, mi: 0, s: 0 }
+              : diff(now);
+            units.forEach(function (u) {
+              var next = String(v[u]);
+              if (cells[u].textContent !== next) cells[u].textContent = next;
+            });
+            if (!REDUCED && v.s !== lastSec) {
+              panel.classList.remove('is-ticking');
+              void panel.offsetWidth; // restarts the tick animation
+              panel.classList.add('is-ticking');
+            }
+            lastSec = v.s;
+          }
+
+          // Aligned to the top of each second; setInterval drifts.
+          function schedule() {
+            setTimeout(function () { paint(); schedule(); }, 1000 - (Date.now() % 1000));
+          }
+
+          // The page pads its foot by the timer's height plus its gap from the screen edge.
+          function publishHeight() {
+            var gap = window.innerHeight - panel.getBoundingClientRect().bottom;
+            document.documentElement.style.setProperty('--jt-h', (panel.offsetHeight + gap) + 'px');
+          }
+
+          paint();
+          panel.removeAttribute('hidden');
+          publishHeight();
+          if (window.ResizeObserver) new ResizeObserver(publishHeight).observe(panel);
+          else window.addEventListener('resize', publishHeight);
+          schedule();
+        })();
+
+        // ----- Breaking strap: copy the run for the loop, set an even speed, Read all list. -----
+        (function () {
+          var root = document.querySelector('[data-bnews]');
+          var track = root.querySelector('.bnews__track');
+          var runs = root.querySelectorAll('.bnews__run');
+          var panel = document.getElementById('bnews-panel');
+          var list = panel.querySelector('.bnews__list');
+          var moreBtn = root.querySelector('.bnews__more');
+          var closeBtn = root.querySelector('.bnews__close');
+
+          runs[1].innerHTML = runs[0].innerHTML;
+
+          Array.prototype.forEach.call(runs[0].children, function (item, i) {
+            var li = document.createElement('li');
+            li.className = 'bnews__entry';
+            li.innerHTML = '<span class="bnews__num" aria-hidden="true">' + String(i + 1).padStart(2, '0') +
+                           '</span><p class="bnews__entry-text"></p>';
+            li.querySelector('p').textContent = item.textContent;
+            list.appendChild(li);
+          });
+
+          function setSpeed() {
+            var w = runs[0].getBoundingClientRect().width;
+            if (w > 0) track.style.setProperty('--bnews-dur', (w / 80).toFixed(1) + 's');
+          }
+          setSpeed();
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(setSpeed);
+          window.addEventListener('resize', setSpeed);
+
+          function setOpen(open, focusBack) {
+            panel.hidden = !open;
+            moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            root.classList.toggle('is-paused', open);
+            if (open) panel.scrollTop = 0;
+            else if (focusBack) moreBtn.focus();
+          }
+          moreBtn.addEventListener('click', function () {
+            setOpen(moreBtn.getAttribute('aria-expanded') !== 'true', false);
+          });
+          closeBtn.addEventListener('click', function () {
+            setOpen(false, true);
+            root.scrollIntoView({ block: 'nearest', behavior: REDUCED ? 'auto' : 'smooth' });
+          });
+          root.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !panel.hidden) setOpen(false, true);
+          });
+        })();
+
+        // ----- Videos: a batch at a time, and only one playing at once. -----
+        (function () {
+          var cards = Array.prototype.slice.call(document.querySelectorAll('.video-card'));
+          var more = document.querySelector('.videos-more');
+          var button = more.querySelector('button');
+
+          // Two rows of three on desktop, three rows of two on a tablet, four on a phone.
+          function batch() {
+            return window.matchMedia('(max-width: 600px)').matches ? 4 : 6;
+          }
+
+          var shown = batch();
+          cards.forEach(function (card, i) { card.hidden = i >= shown; });
+          more.hidden = shown >= cards.length;
+
+          button.addEventListener('click', function () {
+            var next = Math.min(shown + batch(), cards.length);
+            for (var i = shown; i < next; i++) {
+              cards[i].hidden = false;
+              cards[i].classList.add('is-new');
+            }
+            // Keyboard focus moves to the first new video so the reader carries on from there.
+            cards[shown].querySelector('video').focus({ preventScroll: true });
+            shown = next;
+            more.hidden = shown >= cards.length;
+          });
+
+          var videos = document.querySelectorAll('.video-card video');
+          Array.prototype.forEach.call(videos, function (video) {
+            video.addEventListener('play', function () {
+              Array.prototype.forEach.call(videos, function (other) {
+                if (other !== video) other.pause();
+              });
+            });
+          });
+        })();
+      })();
+    </script>
 
 </body>
 </html>
