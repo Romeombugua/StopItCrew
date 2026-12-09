@@ -1012,6 +1012,8 @@
         </div>
 
         <!-- Each video is assets/videos/irama/irama-NN.mp4 with its first frame as irama-NN.jpg.
+             NN is the file's original number and is not renumbered when a video is removed
+             (15 and 18 were): a reused name would show a stale poster from the 30-day image cache.
              All are in the markup; the script hides all but the first batch. -->
         <ol class="video-grid">
           <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-01.jpg" src="assets/videos/irama/irama-01.mp4"></video><h3><span>01</span>The Price of Trust</h3></li>
@@ -1028,14 +1030,12 @@
           <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-12.jpg" src="assets/videos/irama/irama-12.mp4"></video><h3><span>12</span>20% Deducted &ndash; But Where Is the Paperwork?</h3></li>
           <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-13.jpg" src="assets/videos/irama/irama-13.mp4"></video><h3><span>13</span>Monaco &ndash; The Race to Avoid Responsibility</h3></li>
           <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-14.jpg" src="assets/videos/irama/irama-14.mp4"></video><h3><span>14</span>Payments, Duties and Accountability</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-15.jpg" src="assets/videos/irama/irama-15.mp4"></video><h3><span>15</span>ITF &ndash; Mental Health Has No Side</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-16.jpg" src="assets/videos/irama/irama-16.mp4"></video><h3><span>16</span>The Protection We Thought We Had</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-17.jpg" src="assets/videos/irama/irama-17.mp4"></video><h3><span>17</span>One Lawyer After Another</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-18.jpg" src="assets/videos/irama/irama-18.mp4"></video><h3><span>18</span>Who Insures the Professionals?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-19.jpg" src="assets/videos/irama/irama-19.mp4"></video><h3><span>19</span>Justice Without Compensation</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-20.jpg" src="assets/videos/irama/irama-20.mp4"></video><h3><span>20</span>The Price of Professional Trust</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-21.jpg" src="assets/videos/irama/irama-21.mp4"></video><h3><span>21</span>Lessons Learned</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-22.jpg" src="assets/videos/irama/irama-22.mp4"></video><h3><span>22</span>The Hidden Price of Superyacht Ownership</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-16.jpg" src="assets/videos/irama/irama-16.mp4"></video><h3><span>15</span>The Protection We Thought We Had</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-17.jpg" src="assets/videos/irama/irama-17.mp4"></video><h3><span>16</span>One Lawyer After Another</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-19.jpg" src="assets/videos/irama/irama-19.mp4"></video><h3><span>17</span>Justice Without Compensation</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-20.jpg" src="assets/videos/irama/irama-20.mp4"></video><h3><span>18</span>The Price of Professional Trust</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-21.jpg" src="assets/videos/irama/irama-21.mp4"></video><h3><span>19</span>Lessons Learned</h3></li>
+          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-22.jpg" src="assets/videos/irama/irama-22.mp4"></video><h3><span>20</span>The Hidden Price of Superyacht Ownership</h3></li>
         </ol>
 
         <div class="videos-more" hidden>
@@ -1047,7 +1047,7 @@
   </main>
 
   <!-- Counts up from data-jt-from, in the visitor's local calendar. -->
-  <aside class="justice-timer" role="timer" aria-live="off" aria-labelledby="jt-head" data-jt-from="2026-06-01" hidden>
+  <aside class="justice-timer" role="timer" aria-live="off" aria-labelledby="jt-head" data-jt-from="2023-06-01" hidden>
     <p class="justice-timer__head" id="jt-head">How long has justice been denied</p>
     <div class="justice-timer__clock">
       <span class="jt-unit"><span class="jt-num" data-jt="y">0</span><span class="jt-lab">Years</span></span>
@@ -1057,7 +1057,7 @@
       <span class="jt-unit"><span class="jt-num" data-jt="mi">0</span><span class="jt-lab">Min</span></span>
       <span class="jt-unit jt-unit--sec"><span class="jt-num" data-jt="s">0</span><span class="jt-lab">Sec</span></span>
     </div>
-    <p class="justice-timer__since">Since <time datetime="2026-06-01">1 June 2026</time></p>
+    <p class="justice-timer__since">Since <time datetime="2023-06-01">1 June 2023</time></p>
   </aside>
 
   <!-- Scripts -->
