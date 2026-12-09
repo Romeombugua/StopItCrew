@@ -702,11 +702,98 @@
         to { opacity: 1; transform: none; }
       }
 
-      .video-card video {
+      .video-card {
+        transition: transform .3s var(--ease-out), border-color .3s, box-shadow .3s;
+      }
+
+      .video-card:hover,
+      .video-card:focus-within {
+        transform: translateY(-3px);
+        border-color: rgba(224, 51, 68, .7);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+      }
+
+      /* The whole card is the link. */
+      .video-open {
         display: block;
-        width: 100%;
+        color: inherit;
+        text-decoration: none;
+        outline: none;
+      }
+
+      .video-open:hover,
+      .video-open:focus {
+        color: inherit;
+      }
+
+      .video-open:focus-visible {
+        box-shadow: inset 0 0 0 3px #fff;
+        border-radius: 12px;
+      }
+
+      .video-thumb {
+        display: block;
+        position: relative;
         aspect-ratio: 848 / 480;
         background: #000;
+        overflow: hidden;
+      }
+
+      .video-thumb img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .5s var(--ease-out), filter .3s;
+      }
+
+      .video-card:hover .video-thumb img,
+      .video-open:focus-visible .video-thumb img {
+        transform: scale(1.04);
+        filter: brightness(.8);
+      }
+
+      .video-play {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 44px;
+        height: 44px;
+        margin: -22px 0 0 -22px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(163, 22, 31, .92);
+        border: 2px solid rgba(255, 255, 255, .9);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+        transition: transform .3s var(--ease-out), background .3s;
+      }
+
+      .video-play svg {
+        width: 18px;
+        height: 18px;
+        fill: #fff;
+        margin-left: 2px;
+      }
+
+      .video-card:hover .video-play,
+      .video-open:focus-visible .video-play {
+        transform: scale(1.12);
+        background: var(--red-500);
+      }
+
+      .video-dur {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: rgba(0, 0, 0, .75);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.4;
       }
 
       .video-card h3 {
@@ -726,6 +813,170 @@
         color: var(--red-500);
         font-weight: 700;
         font-size: 14px;
+      }
+
+      /* ---------- Player dialog: one <video>, loaded with whichever card was opened. ---------- */
+
+      .vmodal {
+        width: min(1000px, calc(100vw - 32px));
+        max-width: none;
+        max-height: calc(100dvh - 32px);
+        margin: auto;
+        padding: 0;
+        border: 1px solid rgba(255, 255, 255, .14);
+        border-radius: var(--r-lg);
+        background: #0b111b;
+        color: #fff;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, .7);
+        overflow: hidden;
+      }
+
+      .vmodal[open] {
+        display: flex;
+        flex-direction: column;
+        animation: vmodalIn .35s var(--ease-out);
+      }
+
+      .vmodal::backdrop {
+        background: rgba(5, 8, 14, .86);
+        backdrop-filter: blur(6px);
+      }
+
+      @keyframes vmodalIn {
+        from { opacity: 0; transform: translateY(16px) scale(.98); }
+        to { opacity: 1; transform: none; }
+      }
+
+      .vmodal__head {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 12px 12px 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, .08);
+      }
+
+      .vmodal__title {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        font-size: 17px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: #fff;
+      }
+
+      .vmodal__title span {
+        flex: none;
+        color: var(--red-500);
+        font-weight: 700;
+        font-size: 15px;
+      }
+
+      .vmodal__btn {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: var(--r-pill);
+        border: 1px solid rgba(255, 255, 255, .3);
+        background: rgba(255, 255, 255, .06);
+        color: #fff;
+        font: 600 14px/1 'Poppins', sans-serif;
+        cursor: pointer;
+        transition: background .2s, border-color .2s;
+      }
+
+      .vmodal__btn:hover,
+      .vmodal__btn:focus-visible {
+        background: var(--red-700);
+        border-color: var(--red-700);
+      }
+
+      .vmodal__btn:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+      }
+
+      .vmodal__btn:disabled {
+        opacity: .35;
+        cursor: default;
+        background: rgba(255, 255, 255, .06);
+        border-color: rgba(255, 255, 255, .3);
+      }
+
+      .vmodal__btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .vmodal__close {
+        padding: 0;
+        width: 44px;
+      }
+
+      /* The video takes whatever height is left, so the dialog always fits the screen. */
+      .vmodal__stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        background: #000;
+        display: flex;
+      }
+
+      .vmodal__stage video {
+        display: block;
+        width: 100%;
+        max-height: calc(100dvh - 32px - 140px);
+        aspect-ratio: 848 / 480;
+        object-fit: contain;
+        background: #000;
+      }
+
+      .vmodal__foot {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-top: 1px solid rgba(255, 255, 255, .08);
+      }
+
+      .vmodal__pos {
+        font-size: 13px;
+        color: rgba(255, 255, 255, .6);
+        font-variant-numeric: tabular-nums;
+      }
+
+      html.vmodal-open {
+        overflow: hidden;
+      }
+
+      @media (max-width: 600px) {
+        .vmodal {
+          width: calc(100vw - 16px);
+          max-height: calc(100dvh - 16px);
+          border-radius: var(--r-md);
+        }
+        .vmodal__head { padding: 8px 8px 8px 14px; }
+        .vmodal__title { font-size: 15px; }
+        .vmodal__title span { font-size: 13px; }
+        .vmodal__stage video { max-height: calc(100dvh - 16px - 128px); }
+        .vmodal__foot { padding: 10px; }
+        .vmodal__btn-label {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+        .vmodal__prev, .vmodal__next { padding: 0; width: 44px; }
       }
 
       .videos-more {
@@ -888,6 +1139,7 @@
         .bnews__dot,
         .bnews__panel,
         .video-card.is-new,
+        .vmodal[open],
         .justice-timer.is-ticking .jt-unit--sec {
           animation: none !important;
         }
@@ -912,6 +1164,10 @@
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.6 2.5 5.2 13.6h5.4L9.6 21.5 18.8 10h-5.9z"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m5 9.5 7 7 7-7"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
   </svg>
 
   <!-- ***** Header Area Start ***** -->
@@ -1014,28 +1270,30 @@
         <!-- Each video is assets/videos/irama/irama-NN.mp4 with its first frame as irama-NN.jpg.
              NN is the file's original number and is not renumbered when a video is removed
              (15 and 18 were): a reused name would show a stale poster from the 30-day image cache.
-             All are in the markup; the script hides all but the first batch. -->
+             All are in the markup; the script hides all but the first batch. Each card links
+             straight to its file, so it still plays without JavaScript; with it, the link
+             opens the player dialog at the foot of the page instead. -->
         <ol class="video-grid">
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-01.jpg" src="assets/videos/irama/irama-01.mp4"></video><h3><span>01</span>The Price of Trust</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-02.jpg" src="assets/videos/irama/irama-02.mp4"></video><h3><span>02</span>Malta Flag &ndash; Does It Care?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-03.jpg" src="assets/videos/irama/irama-03.mp4"></video><h3><span>03</span>When Certification Is Not Enough</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-04.jpg" src="assets/videos/irama/irama-04.mp4"></video><h3><span>04</span>Unnecessary Structure, Recurring Fees?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-05.jpg" src="assets/videos/irama/irama-05.mp4"></video><h3><span>05</span>Crew Compliance &ndash; Who Was Really Responsible?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-06.jpg" src="assets/videos/irama/irama-06.mp4"></video><h3><span>06</span>Who Is Responsible for Crew Safety?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-07.jpg" src="assets/videos/irama/irama-07.mp4"></video><h3><span>07</span>Who Is Protecting the Next Yacht Owner?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-08.jpg" src="assets/videos/irama/irama-08.mp4"></video><h3><span>08</span>Professional Fees, but Whose Responsibility?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-09.jpg" src="assets/videos/irama/irama-09.mp4"></video><h3><span>09</span>Paid for Expertise, Left with the Bill</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-10.jpg" src="assets/videos/irama/irama-10.mp4"></video><h3><span>10</span>Fiscal Representation &ndash; Who Takes Responsibility?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-11.jpg" src="assets/videos/irama/irama-11.mp4"></video><h3><span>11</span>Arrest Revoked, Damage Done</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-12.jpg" src="assets/videos/irama/irama-12.mp4"></video><h3><span>12</span>20% Deducted &ndash; But Where Is the Paperwork?</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-13.jpg" src="assets/videos/irama/irama-13.mp4"></video><h3><span>13</span>Monaco &ndash; The Race to Avoid Responsibility</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-14.jpg" src="assets/videos/irama/irama-14.mp4"></video><h3><span>14</span>Payments, Duties and Accountability</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-16.jpg" src="assets/videos/irama/irama-16.mp4"></video><h3><span>15</span>The Protection We Thought We Had</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-17.jpg" src="assets/videos/irama/irama-17.mp4"></video><h3><span>16</span>One Lawyer After Another</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-19.jpg" src="assets/videos/irama/irama-19.mp4"></video><h3><span>17</span>Justice Without Compensation</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-20.jpg" src="assets/videos/irama/irama-20.mp4"></video><h3><span>18</span>The Price of Professional Trust</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-21.jpg" src="assets/videos/irama/irama-21.mp4"></video><h3><span>19</span>Lessons Learned</h3></li>
-          <li class="video-card"><video controls preload="none" playsinline poster="assets/videos/irama/irama-22.jpg" src="assets/videos/irama/irama-22.mp4"></video><h3><span>20</span>The Hidden Price of Superyacht Ownership</h3></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-01.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-01.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:12</span></span><h3><span>01</span>The Price of Trust</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-02.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-02.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:19</span></span><h3><span>02</span>Malta Flag &ndash; Does It Care?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-03.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-03.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:20</span></span><h3><span>03</span>When Certification Is Not Enough</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-04.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-04.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:16</span></span><h3><span>04</span>Unnecessary Structure, Recurring Fees?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-05.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-05.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:20</span></span><h3><span>05</span>Crew Compliance &ndash; Who Was Really Responsible?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-06.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-06.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:20</span></span><h3><span>06</span>Who Is Responsible for Crew Safety?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-07.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-07.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:08</span></span><h3><span>07</span>Who Is Protecting the Next Yacht Owner?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-08.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-08.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:04</span></span><h3><span>08</span>Professional Fees, but Whose Responsibility?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-09.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-09.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:44</span></span><h3><span>09</span>Paid for Expertise, Left with the Bill</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-10.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-10.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:28</span></span><h3><span>10</span>Fiscal Representation &ndash; Who Takes Responsibility?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-11.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-11.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:31</span></span><h3><span>11</span>Arrest Revoked, Damage Done</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-12.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-12.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:24</span></span><h3><span>12</span>20% Deducted &ndash; But Where Is the Paperwork?</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-13.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-13.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:03</span></span><h3><span>13</span>Monaco &ndash; The Race to Avoid Responsibility</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-14.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-14.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:20</span></span><h3><span>14</span>Payments, Duties and Accountability</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-16.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-16.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:31</span></span><h3><span>15</span>The Protection We Thought We Had</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-17.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-17.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:03</span></span><h3><span>16</span>One Lawyer After Another</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-19.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-19.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:30</span></span><h3><span>17</span>Justice Without Compensation</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-20.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-20.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:07</span></span><h3><span>18</span>The Price of Professional Trust</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-21.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-21.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:27</span></span><h3><span>19</span>Lessons Learned</h3></a></li>
+          <li class="video-card"><a class="video-open" href="assets/videos/irama/irama-22.mp4"><span class="video-thumb"><img src="assets/videos/irama/irama-22.jpg" width="848" height="480" alt="" loading="lazy"><span class="video-play" aria-hidden="true"><svg><use href="#i-play"/></svg></span><span class="video-dur" aria-hidden="true">2:35</span></span><h3><span>20</span>The Hidden Price of Superyacht Ownership</h3></a></li>
         </ol>
 
         <div class="videos-more" hidden>
@@ -1045,6 +1303,28 @@
 
     </div>
   </main>
+
+  <!-- The video player. The script fills in the title, poster and source of the card opened. -->
+  <dialog class="vmodal" aria-labelledby="vmodal-title">
+    <div class="vmodal__head">
+      <h2 class="vmodal__title" id="vmodal-title"></h2>
+      <button class="vmodal__btn vmodal__close" type="button" aria-label="Close video">
+        <svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="vmodal__stage">
+      <video controls playsinline preload="none"></video>
+    </div>
+    <div class="vmodal__foot">
+      <button class="vmodal__btn vmodal__prev" type="button">
+        <svg class="ico" aria-hidden="true"><use href="#i-prev"/></svg><span class="vmodal__btn-label">Previous</span>
+      </button>
+      <span class="vmodal__pos" aria-live="polite"></span>
+      <button class="vmodal__btn vmodal__next" type="button">
+        <span class="vmodal__btn-label">Next</span><svg class="ico" aria-hidden="true"><use href="#i-next"/></svg>
+      </button>
+    </div>
+  </dialog>
 
   <!-- Counts up from data-jt-from, in the visitor's local calendar. -->
   <aside class="justice-timer" role="timer" aria-live="off" aria-labelledby="jt-head" data-jt-from="2023-06-01" hidden>
@@ -1177,9 +1457,10 @@
           });
         })();
 
-        // ----- Videos: a batch at a time, and only one playing at once. -----
+        // ----- Videos: a batch at a time, each played in the dialog. -----
         (function () {
           var cards = Array.prototype.slice.call(document.querySelectorAll('.video-card'));
+          var links = cards.map(function (card) { return card.querySelector('.video-open'); });
           var more = document.querySelector('.videos-more');
           var button = more.querySelector('button');
 
@@ -1192,25 +1473,79 @@
           cards.forEach(function (card, i) { card.hidden = i >= shown; });
           more.hidden = shown >= cards.length;
 
-          button.addEventListener('click', function () {
-            var next = Math.min(shown + batch(), cards.length);
+          // Shows every card up to and including index `last`.
+          function revealThrough(last) {
+            var next = Math.min(Math.max(last + 1, shown), cards.length);
             for (var i = shown; i < next; i++) {
               cards[i].hidden = false;
               cards[i].classList.add('is-new');
             }
-            // Keyboard focus moves to the first new video so the reader carries on from there.
-            cards[shown].querySelector('video').focus({ preventScroll: true });
             shown = next;
             more.hidden = shown >= cards.length;
+          }
+
+          button.addEventListener('click', function () {
+            var first = shown;
+            revealThrough(shown + batch() - 1);
+            // Keyboard focus moves to the first new card so the reader carries on from there.
+            links[first].focus({ preventScroll: true });
           });
 
-          var videos = document.querySelectorAll('.video-card video');
-          Array.prototype.forEach.call(videos, function (video) {
-            video.addEventListener('play', function () {
-              Array.prototype.forEach.call(videos, function (other) {
-                if (other !== video) other.pause();
-              });
+          // ----- Player dialog -----
+          var dialog = document.querySelector('.vmodal');
+          var video = dialog.querySelector('video');
+          var title = dialog.querySelector('.vmodal__title');
+          var pos = dialog.querySelector('.vmodal__pos');
+          var prevBtn = dialog.querySelector('.vmodal__prev');
+          var nextBtn = dialog.querySelector('.vmodal__next');
+          var current = -1;
+
+          if (typeof dialog.showModal !== 'function') return; // very old browsers keep the plain links
+
+          function load(index) {
+            current = index;
+            var link = links[index];
+            title.innerHTML = link.querySelector('h3').innerHTML;
+            pos.textContent = (index + 1) + ' of ' + links.length;
+            prevBtn.disabled = index === 0;
+            nextBtn.disabled = index === links.length - 1;
+            video.poster = link.querySelector('img').getAttribute('src');
+            video.src = link.getAttribute('href');
+            var playing = video.play();
+            if (playing && playing.catch) playing.catch(function () {}); // blocked autoplay: controls remain
+          }
+
+          links.forEach(function (link, i) {
+            link.setAttribute('aria-haspopup', 'dialog');
+            link.addEventListener('click', function (e) {
+              if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // new tab still works
+              e.preventDefault();
+              load(i);
+              document.documentElement.classList.add('vmodal-open');
+              dialog.showModal();
             });
+          });
+
+          prevBtn.addEventListener('click', function () { if (current > 0) load(current - 1); });
+          nextBtn.addEventListener('click', function () { if (current < links.length - 1) load(current + 1); });
+          dialog.querySelector('.vmodal__close').addEventListener('click', function () { dialog.close(); });
+
+          // A click on the dimmed backdrop lands on the dialog element itself.
+          dialog.addEventListener('click', function (e) {
+            if (e.target === dialog) dialog.close();
+          });
+
+          dialog.addEventListener('close', function () {
+            // Stop playback and the download, then return to the card last watched.
+            video.pause();
+            video.removeAttribute('src');
+            video.load();
+            document.documentElement.classList.remove('vmodal-open');
+            if (current >= 0) {
+              revealThrough(current);
+              links[current].focus({ preventScroll: true });
+              links[current].scrollIntoView({ block: 'nearest' });
+            }
           });
         })();
       })();
